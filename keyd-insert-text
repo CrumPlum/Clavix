@@ -1,5 +1,5 @@
 #!/bin/sh
-# Insert Cyrillic with layout-aware keys, other text via the Wayland clipboard.
+# Insert text via the Wayland clipboard after the invoking keyd layer is released.
 set -eu
 
 case "${1:-}" in
@@ -46,6 +46,10 @@ as_user() {
         "$@"
 }
 
+wait_layer_release() {
+    /usr/bin/sleep 0.35
+}
+
 layout_is_cyrillic() {
     index=$(as_user /usr/bin/qdbus org.kde.keyboard /Layouts getLayout 2>/dev/null || true)
     case "$index" in
@@ -67,38 +71,17 @@ PY
     esac
 }
 
-cyrillic_macro() {
-    if layout_is_cyrillic; then
-        altgr=1
-    else
-        altgr=0
-    fi
-    /usr/bin/python3 - "$text" "$altgr" <<'PY'
+text_is_cyrillic() {
+    /usr/bin/python3 - "$text" <<'PY'
 import sys
 
-keys = {"ы": "s", "ё": "t", "э": "apostrophe", "ъ": "rightbrace"}
-text, altgr = sys.argv[1], sys.argv[2] == "1"
-parts = []
-for char in text:
-    key = keys.get(char.lower())
-    if key is None:
-        raise SystemExit(1)
-    prefix = []
-    if char.isupper():
-        prefix.append("S")
-    if altgr:
-        prefix.append("G")
-    prefix.append(key)
-    parts.append("-".join(prefix))
-print(" ".join(parts), end="")
+chars = "ыёэъЫЁЭЪ"
+text = sys.argv[1]
+print("1" if text and all(char in chars for char in text) else "0")
 PY
 }
 
-macro=$(cyrillic_macro 2>/dev/null || true)
-if [ -n "$macro" ]; then
-    for token in $macro; do
-        /usr/bin/keyd do "$token"
-    done
+if [ "$(text_is_cyrillic)" = 1 ] && ! layout_is_cyrillic; then
     exit 0
 fi
 
@@ -113,6 +96,8 @@ insert_via_clipboard() {
     if [ -n "$previous_type" ]; then
         previous_clipboard="$(as_user /usr/bin/wl-paste --type "$previous_type" --no-newline 2>/dev/null || true)"
     fi
+
+    wait_layer_release
 
     printf '%s' "$text" | as_user /usr/bin/wl-copy --type text/plain
     /usr/bin/keyd do C-v
