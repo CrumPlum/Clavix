@@ -1,5 +1,7 @@
 # Clavix
 
+<img src="logo.jpeg" alt="Clavix logo" width="220">
+
 GUI-редактор конфігурації [keyd](https://github.com/rvaiya/keyd) для Linux.
 
 > EN: Clavix is a PySide6 GUI for editing `/etc/keyd/default.conf`. It is primarily prepared for the author's Nobara 44 / KDE Plasma 6 / Wayland setup. Other distributions can use it after adapting the machine-specific parts described below.
@@ -47,7 +49,8 @@ sudo dnf install python3 python3-pyside6 keyd polkit wl-clipboard desktop-file-u
 - `systemd` і активний сервіс `keyd`;
 - `pkexec` для застосування конфігурації;
 - Wayland-сесія для вставки тексту через `keyd-insert-text`;
-- `runuser`, `wl-copy`, `wl-paste`, `date`, `mktemp`, `sed`, `head`, `grep` у `/usr/bin`.
+- KDE Plasma DBus (`org.kde.keyboard`) для визначення активної розкладки;
+- `runuser`, `wl-copy`, `wl-paste`, `date`, `qdbus`, `python3`, `keyd`, `sleep` у `/usr/bin`.
 
 ## Встановлення
 
@@ -107,15 +110,26 @@ pkexec /usr/local/libexec/clavix-apply --restart
 |---|---|
 | `email` | `sviraka@gmail.com` |
 | `date` | `YYYY.MM.DD HH:MM` |
-| hex-код, наприклад `0040`, `2014`, `044b` | відповідний символ |
+| hex-код, наприклад `0040`, `2014`, `044b` | відповідний символ; кириличні коди — з урахуванням розкладки |
 
-Усі `insert-text` значення вставляються через Wayland clipboard: `wl-copy` → `keyd do C-v` → відновлення попереднього clipboard у фоновому процесі через 30 мс. Це дає саме той символ, який заданий hex-кодом у таблиці, незалежно від активної розкладки (`us`/`ua` перевірено). `keyd input` і `~/.XCompose` не використовуються.
+Некириличні значення (`email`, `date`, символи, `—`) вставляються через Wayland clipboard: `wl-copy` → `keyd do C-v` → відновлення попереднього clipboard у фоновому процесі через 30 мс. Це дає саме той символ, який заданий hex-кодом у таблиці, незалежно від активної розкладки (`us`/`ua` перевірено). `keyd input` і `~/.XCompose` не використовуються.
+
+Кириличні `ы`, `ё`, `э`, `ъ` та їхні великі форми обробляються окремо. Хелпер визначає активну розкладку через KDE DBus (`org.kde.keyboard`) і надсилає фізичні клавіші:
+
+| Hex | UA | EN |
+|---|---|---|
+| `044b` / `042b` | `ы` / `Ы` (`G-s`, `S-G-s`) | `s` / `S` |
+| `0451` / `0401` | `ё` / `Ё` (`G-t`, `S-G-t`) | `t` / `T` |
+| `044d` / `042d` | `э` / `Э` (`G-apostrophe`, `S-G-apostrophe`) | `'` / `"` |
+| `044a` / `042a` | `ъ` / `Ъ` (`G-rightbrace`, `S-G-rightbrace`) | `]` / `}` |
+
+Якщо визначити розкладку не вдалося, хелпер використовує англійську поведінку без `G`.
 
 ## Сумісність з іншими дистрибутивами
 
 Код і шляхи встановлення в цілому Linux-загальні, але перевірено лише на Nobara 44. Для іншого дистрибутива або користувача потрібно адаптувати:
 
-1. `keyd-insert-text` — зараз жорстко вказані користувач `sandr`, `HOME=/home/sandr`, runtime `/run/user/<uid>`, Wayland-сокет `wayland-0` і шляхи `/usr/bin/*`. Замініть їх на поточного користувача/сесію або зробіть ці значення конфігурованими через змінні оточення.
+1. `keyd-insert-text` — зараз жорстко вказані користувач `sandr`, `HOME=/home/sandr`, runtime `/run/user/<uid>`, Wayland-сокет `wayland-0`, KDE DBus `org.kde.keyboard` і шляхи `/usr/bin/*`. Замініть їх на поточного користувача/сесію або зробіть ці значення конфігурованими через змінні оточення.
 2. `default_profile.json` — містить `sviraka@gmail.com`, ASUS-ід `0b05:19b6:e310cb4d`, Plasma/KWin-комбінації та шляхи до `/usr/local/bin/keyd-*`.
 3. `core.py` — константи `EMAIL_DESCRIPTION`, `DATE_DESCRIPTION` і `INSERT_HELPER`.
 4. `net.local.clavix.apply.policy` — шлях до `/usr/local/libexec/clavix-apply`; якщо змінити префікс встановлення, оновіть policy.
