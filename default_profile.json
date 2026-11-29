@@ -1,0 +1,327 @@
+{
+  "version": 1,
+  "show_welcome": true,
+  "ids": [
+    "*",
+    "-0b05:19b6:e310cb4d"
+  ],
+  "layers": {
+    "main": [
+      {
+        "key": "capslock",
+        "type": "layer",
+        "args": "caps",
+        "description": "Hold CapsLock to use the custom navigation/editing layer below."
+      }
+    ],
+    "caps": [
+      {
+        "key": "f",
+        "type": "key",
+        "args": "left",
+        "description": "Navigation: F/G move one character; R/V move one line; U/N repeat vertical movement five times."
+      },
+      {
+        "key": "g",
+        "type": "key",
+        "args": "right",
+        "description": ""
+      },
+      {
+        "key": "r",
+        "type": "key",
+        "args": "up",
+        "description": ""
+      },
+      {
+        "key": "v",
+        "type": "key",
+        "args": "down",
+        "description": ""
+      },
+      {
+        "key": "u",
+        "type": "macro",
+        "args": "up up up up up",
+        "description": ""
+      },
+      {
+        "key": "n",
+        "type": "macro",
+        "args": "down down down down down",
+        "description": ""
+      },
+      {
+        "key": "l",
+        "type": "insert-text",
+        "args": "email",
+        "description": "Вставляє email: sviraka@gmail.com"
+      },
+      {
+        "key": "s",
+        "type": "command",
+        "args": "/usr/local/bin/keyd-super-productivity",
+        "description": "Toggle Super Productivity: focus its window or close it to the tray."
+      },
+      {
+        "key": "w",
+        "type": "key",
+        "args": "M-pagedown",
+        "description": "Plasma minimize-window shortcut."
+      },
+      {
+        "key": "equal",
+        "type": "system",
+        "args": "f14",
+        "description": "KWin toggle Keep Above."
+      },
+      {
+        "key": "q",
+        "type": "key",
+        "args": "C-backspace",
+        "description": "Word/line editing: delete previous word, to end of line, select line, delete line."
+      },
+      {
+        "key": "e",
+        "type": "macro",
+        "args": "S-end backspace",
+        "description": ""
+      },
+      {
+        "key": "a",
+        "type": "macro",
+        "args": "home S-end",
+        "description": ""
+      },
+      {
+        "key": "d",
+        "type": "macro",
+        "args": "home S-end delete",
+        "description": ""
+      },
+      {
+        "key": "leftalt",
+        "type": "key",
+        "args": "C-right",
+        "description": "Move by word."
+      },
+      {
+        "key": "space",
+        "type": "key",
+        "args": "C-left",
+        "description": ""
+      },
+      {
+        "key": "p",
+        "type": "key",
+        "args": "C-delete",
+        "description": "Delete word to the right."
+      },
+      {
+        "key": "m",
+        "type": "system",
+        "args": "mute",
+        "description": "Toggle audio mute."
+      },
+      {
+        "key": "1",
+        "type": "insert-text",
+        "args": "0021",
+        "description": "Вставляє «!»"
+      },
+      {
+        "key": "2",
+        "type": "insert-text",
+        "args": "0040",
+        "description": "Вставляє «@»"
+      },
+      {
+        "key": "3",
+        "type": "insert-text",
+        "args": "0023",
+        "description": "Вставляє «#»"
+      },
+      {
+        "key": "4",
+        "type": "insert-text",
+        "args": "003b",
+        "description": "Вставляє «;»"
+      },
+      {
+        "key": "6",
+        "type": "insert-text",
+        "args": "003a",
+        "description": "Вставляє «:»"
+      },
+      {
+        "key": "7",
+        "type": "insert-text",
+        "args": "003f",
+        "description": "Вставляє «?»"
+      },
+      {
+        "key": "8",
+        "type": "insert-text",
+        "args": "002a",
+        "description": "Вставляє «*»"
+      },
+      {
+        "key": "9",
+        "type": "insert-text",
+        "args": "0028",
+        "description": "Вставляє «(»"
+      },
+      {
+        "key": "0",
+        "type": "insert-text",
+        "args": "0029",
+        "description": "Вставляє «)»"
+      },
+      {
+        "key": "semicolon",
+        "type": "insert-text",
+        "args": "003a",
+        "description": "Вставляє «:»"
+      },
+      {
+        "key": "comma",
+        "type": "insert-text",
+        "args": "003c",
+        "description": "Вставляє «<»"
+      },
+      {
+        "key": "dot",
+        "type": "insert-text",
+        "args": "003e",
+        "description": "Вставляє «>»"
+      },
+      {
+        "key": "grave",
+        "type": "insert-text",
+        "args": "007e",
+        "description": "Вставляє «~»"
+      },
+      {
+        "key": "slash",
+        "type": "insert-text",
+        "args": "002f",
+        "description": "Вставляє «/»"
+      },
+      {
+        "key": "backslash",
+        "type": "insert-text",
+        "args": "007c",
+        "description": "Вставляє «|»"
+      },
+      {
+        "key": "leftbrace",
+        "type": "insert-text",
+        "args": "005b",
+        "description": "Вставляє «[»"
+      },
+      {
+        "key": "rightbrace",
+        "type": "insert-text",
+        "args": "005d",
+        "description": "Вставляє «]»"
+      },
+      {
+        "key": "minus",
+        "type": "insert-text",
+        "args": "2014",
+        "description": "Вставляє «—»"
+      },
+      {
+        "key": "apostrophe",
+        "type": "insert-text",
+        "args": "date",
+        "description": "Вставляє дату/час: YYYY.MM.DD HH:MM"
+      }
+    ],
+    "meta": [
+      {
+        "key": "o",
+        "type": "command",
+        "args": "/usr/local/bin/keyd-obsidian",
+        "description": "Launch or activate Obsidian."
+      },
+      {
+        "key": "c",
+        "type": "command",
+        "args": "/usr/local/bin/keyd-google-search",
+        "description": "Google the current selection."
+      },
+      {
+        "key": "t",
+        "type": "command",
+        "args": "/usr/local/bin/keyd-google-translate",
+        "description": "Translate the current selection to Ukrainian."
+      }
+    ],
+    "control+alt": [
+      {
+        "key": "s",
+        "type": "insert-text",
+        "args": "044b",
+        "description": "Вставляє «ы»"
+      },
+      {
+        "key": "e",
+        "type": "insert-text",
+        "args": "0451",
+        "description": "Вставляє «ё»"
+      },
+      {
+        "key": "apostrophe",
+        "type": "insert-text",
+        "args": "044d",
+        "description": "Вставляє «э»"
+      },
+      {
+        "key": "rightbrace",
+        "type": "insert-text",
+        "args": "044a",
+        "description": "Вставляє «ъ»"
+      },
+      {
+        "key": "t",
+        "type": "insert-text",
+        "args": "0451",
+        "description": "Вставляє «ё»"
+      },
+      {
+        "key": "m",
+        "type": "insert-text",
+        "args": "044a",
+        "description": "Вставляє «ъ»"
+      }
+    ],
+    "control+alt+shift": [
+      {
+        "key": "s",
+        "type": "insert-text",
+        "args": "042b",
+        "description": "Вставляє «Ы»"
+      },
+      {
+        "key": "e",
+        "type": "insert-text",
+        "args": "0401",
+        "description": "Вставляє «Ё»"
+      },
+      {
+        "key": "apostrophe",
+        "type": "insert-text",
+        "args": "042d",
+        "description": "Вставляє «Э»"
+      },
+      {
+        "key": "t",
+        "type": "insert-text",
+        "args": "0401",
+        "description": "Вставляє «Ё»"
+      }
+    ]
+  },
+  "links": []
+}

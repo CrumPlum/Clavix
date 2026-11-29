@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Clavix
+Comment=Налаштування клавіш keyd
+Exec=/usr/local/bin/clavix
+Icon=input-keyboard
+Categories=Utility;
+Keywords=keyboard;keyd;hotkeys;
+Terminal=false
+StartupNotify=true

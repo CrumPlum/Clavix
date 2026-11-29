@@ -1,0 +1,117 @@
+#!/bin/sh
+# Insert fixed text through keyd input, falling back to the Wayland clipboard.
+set -eu
+
+case "${1:-}" in
+    email)
+        text='sviraka@gmail.com'
+        ;;
+    date)
+        text=$(/usr/bin/date '+%Y.%m.%d %H:%M')
+        ;;
+    *)
+        text="$(/usr/bin/python3 - "$@" <<'PY'
+import sys
+
+parts = []
+for value in sys.argv[1:]:
+    if not value or any(char not in "0123456789abcdefABCDEF" for char in value):
+        raise SystemExit(2)
+    parts.append(chr(int(value, 16)))
+print("".join(parts), end="")
+PY
+)"
+        ;;
+esac
+
+user=sandr
+uid=$(/usr/bin/id -u "$user")
+runtime="/run/user/$uid"
+wayland_display=wayland-0
+for socket in "$runtime"/wayland-*; do
+    if [ -S "$socket" ]; then
+        wayland_display=${socket##*/}
+        break
+    fi
+done
+bus="unix:path=$runtime/bus"
+
+as_user() {
+    runuser -u "$user" -- /usr/bin/env \
+        HOME=/home/sandr \
+        XDG_RUNTIME_DIR="$runtime" \
+        WAYLAND_DISPLAY="$wayland_display" \
+        DBUS_SESSION_BUS_ADDRESS="$bus" \
+        XDG_SESSION_TYPE=wayland \
+        "$@"
+}
+
+wait_layer_release() {
+    listen_file=$(/usr/bin/mktemp)
+    /usr/bin/keyd listen >"$listen_file" 2>/dev/null &
+    listener=$!
+
+    layer=
+    i=0
+    while [ "$i" -lt 20 ]; do
+        layer=$(/usr/bin/sed -n 's/^+//p' "$listen_file" 2>/dev/null | /usr/bin/head -n 1)
+        [ -n "$layer" ] && break
+        /usr/bin/sleep 0.005
+        i=$((i + 1))
+    done
+
+    i=0
+    if [ -n "$layer" ]; then
+        while [ "$i" -lt 60 ]; do
+            if /usr/bin/grep -F -x -- "-$layer" "$listen_file" 2>/dev/null; then
+                break
+            fi
+            /usr/bin/sleep 0.005
+            i=$((i + 1))
+        done
+    else
+        /usr/bin/sleep 0.2
+    fi
+
+    kill "$listener" 2>/dev/null || true
+    wait "$listener" 2>/dev/null || true
+    /usr/bin/rm -f "$listen_file"
+}
+
+insert_via_clipboard() {
+    types="$(as_user /usr/bin/wl-paste --list-types 2>/dev/null || true)"
+    previous_type=
+    case "$types" in
+        *'text/plain;charset=utf-8'*) previous_type='text/plain;charset=utf-8' ;;
+        *text/plain*) previous_type=text/plain ;;
+    esac
+    previous_clipboard=
+    if [ -n "$previous_type" ]; then
+        previous_clipboard="$(as_user /usr/bin/wl-paste --type "$previous_type" --no-newline 2>/dev/null || true)"
+    fi
+
+    wait_layer_release
+
+    printf '%s' "$text" | as_user /usr/bin/wl-copy --type text/plain
+    /usr/bin/keyd do C-v
+
+    if [ -n "$previous_type" ]; then
+        (
+            /usr/bin/sleep 0.03
+            printf '%s' "$previous_clipboard" | as_user /usr/bin/wl-copy --type "$previous_type"
+        ) >/dev/null 2>&1 &
+    fi
+}
+
+LC_ALL=C
+case "$text" in
+    *[![:print:]]*)
+        insert_via_clipboard
+        ;;
+    *)
+        if printf '%s' "$text" | /usr/bin/keyd input; then
+            exit 0
+        fi
+        insert_via_clipboard
+        ;;
+esac

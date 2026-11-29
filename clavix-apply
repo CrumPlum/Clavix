@@ -1,0 +1,116 @@
+#!/usr/bin/python3
+import argparse
+import os
+import pwd
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+CONFIG = Path("/etc/keyd/default.conf")
+ORIGINAL = Path("/etc/keyd/default.conf.orig")
+BACKUP_DIR = Path("/var/lib/clavix/backups")
+KEYD = "/usr/bin/keyd"
+SYSTEMCTL = "/usr/bin/systemctl"
+
+
+def fail(message):
+    print(message, file=sys.stderr)
+    raise SystemExit(1)
+
+
+def command_output(argv):
+    result = subprocess.run(argv, capture_output=True, text=True)
+    return result.returncode, (result.stderr or result.stdout).strip()
+
+
+def ensure_daemon():
+    code, message = command_output([SYSTEMCTL, "restart", "keyd"])
+    if code != 0:
+        fail("Не вдалося перезапустити keyd: " + message)
+    code, state = command_output([SYSTEMCTL, "is-active", "keyd"])
+    if code != 0 or state != "active":
+        fail("keyd не активний після перезапуску: " + state)
+
+
+def install_config(source):
+    BACKUP_DIR.mkdir(parents=True, exist_ok=True)
+    if CONFIG.exists():
+        stamp = time.strftime("%Y%m%d%H%M%S")
+        shutil.copy2(CONFIG, BACKUP_DIR / f"default.conf.{stamp}")
+    temporary = CONFIG.parent / f".clavix-{time.time_ns()}.conf"
+    try:
+        shutil.copyfile(source, temporary)
+        os.chmod(temporary, 0o644)
+        os.chown(temporary, 0, 0)
+        code, message = command_output([KEYD, "check", str(temporary)])
+        if code != 0:
+            fail("keyd check: " + message)
+        os.replace(temporary, CONFIG)
+    except OSError as error:
+        temporary.unlink(missing_ok=True)
+        fail(f"Помилка запису {CONFIG}: {error}")
+    ensure_daemon()
+
+
+def staged_for(uid):
+    try:
+        home = Path(pwd.getpwuid(uid).pw_dir)
+    except KeyError:
+        fail(f"Немає користувача з uid {uid}")
+    path = home / ".config" / "clavix" / "staged.conf"
+    if path.is_symlink() or not path.is_file():
+        fail(f"Немає staged-файлу: {path}")
+    info = path.stat()
+    if info.st_uid != uid:
+        fail("staged-файл належить іншому користувачу")
+    code, message = command_output([KEYD, "check", str(path)])
+    if code != 0:
+        fail("keyd check: " + message)
+    return path
+
+
+def rollback():
+    if not BACKUP_DIR.exists():
+        fail("Резервних копій немає")
+    backups = sorted(BACKUP_DIR.glob("default.conf.*"))
+    if not backups:
+        fail("Резервних копій немає")
+    install_config(backups[-1])
+    print("Відновлено " + str(backups[-1]))
+
+
+def restore_original():
+    if not ORIGINAL.exists():
+        fail("Оригінальний конфіг не збережено")
+    install_config(ORIGINAL)
+    print("Відновлено оригінальний конфіг keyd")
+
+
+def main():
+    if os.geteuid() != 0:
+        fail("Clavix apply має запускатися через pkexec")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--uid", type=int)
+    parser.add_argument("--rollback", action="store_true")
+    parser.add_argument("--restore-original", action="store_true")
+    parser.add_argument("--restart", action="store_true")
+    args = parser.parse_args()
+    if args.restart:
+        ensure_daemon()
+        print("keyd перезапущено")
+    elif args.rollback:
+        rollback()
+    elif args.restore_original:
+        restore_original()
+    else:
+        if args.uid is None:
+            fail("Потрібен --uid")
+        source = staged_for(args.uid)
+        install_config(source)
+        print("Конфігурацію keyd застосовано")
+
+
+if __name__ == "__main__":
+    main()
