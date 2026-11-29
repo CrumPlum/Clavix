@@ -1,5 +1,5 @@
 #!/bin/sh
-# Insert fixed text through keyd input, falling back to the Wayland clipboard.
+# Insert fixed text through the Wayland clipboard.
 set -eu
 
 case "${1:-}" in
@@ -46,38 +46,6 @@ as_user() {
         "$@"
 }
 
-wait_layer_release() {
-    listen_file=$(/usr/bin/mktemp)
-    /usr/bin/keyd listen >"$listen_file" 2>/dev/null &
-    listener=$!
-
-    layer=
-    i=0
-    while [ "$i" -lt 20 ]; do
-        layer=$(/usr/bin/sed -n 's/^+//p' "$listen_file" 2>/dev/null | /usr/bin/head -n 1)
-        [ -n "$layer" ] && break
-        /usr/bin/sleep 0.005
-        i=$((i + 1))
-    done
-
-    i=0
-    if [ -n "$layer" ]; then
-        while [ "$i" -lt 60 ]; do
-            if /usr/bin/grep -F -x -- "-$layer" "$listen_file" 2>/dev/null; then
-                break
-            fi
-            /usr/bin/sleep 0.005
-            i=$((i + 1))
-        done
-    else
-        /usr/bin/sleep 0.2
-    fi
-
-    kill "$listener" 2>/dev/null || true
-    wait "$listener" 2>/dev/null || true
-    /usr/bin/rm -f "$listen_file"
-}
-
 insert_via_clipboard() {
     types="$(as_user /usr/bin/wl-paste --list-types 2>/dev/null || true)"
     previous_type=
@@ -90,8 +58,6 @@ insert_via_clipboard() {
         previous_clipboard="$(as_user /usr/bin/wl-paste --type "$previous_type" --no-newline 2>/dev/null || true)"
     fi
 
-    wait_layer_release
-
     printf '%s' "$text" | as_user /usr/bin/wl-copy --type text/plain
     /usr/bin/keyd do C-v
 
@@ -103,15 +69,4 @@ insert_via_clipboard() {
     fi
 }
 
-LC_ALL=C
-case "$text" in
-    *[![:print:]]*)
-        insert_via_clipboard
-        ;;
-    *)
-        if printf '%s' "$text" | /usr/bin/keyd input; then
-            exit 0
-        fi
-        insert_via_clipboard
-        ;;
-esac
+insert_via_clipboard

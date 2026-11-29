@@ -46,7 +46,7 @@ sudo dnf install python3 python3-pyside6 keyd polkit wl-clipboard desktop-file-u
 
 - `systemd` і активний сервіс `keyd`;
 - `pkexec` для застосування конфігурації;
-- Wayland-сесія для Unicode-fallback у `keyd-insert-text`;
+- Wayland-сесія для вставки тексту через `keyd-insert-text`;
 - `runuser`, `wl-copy`, `wl-paste`, `date`, `mktemp`, `sed`, `head`, `grep` у `/usr/bin`.
 
 ## Встановлення
@@ -109,7 +109,7 @@ pkexec /usr/local/libexec/clavix-apply --restart
 | `date` | `YYYY.MM.DD HH:MM` |
 | hex-код, наприклад `0040`, `2014`, `044b` | відповідний символ |
 
-ASCII-текст вставляється напряму через `keyd input`, без зміни буфера обміну. Для Unicode використовується fallback: `wl-copy` → `keyd do C-v` → відновлення попереднього clipboard у фоновому процесі через 30 мс. `~/.XCompose` не використовується.
+Усі `insert-text` значення вставляються через Wayland clipboard: `wl-copy` → `keyd do C-v` → відновлення попереднього clipboard у фоновому процесі через 30 мс. Це дає саме той символ, який заданий hex-кодом у таблиці, незалежно від активної розкладки (`us`/`ua` перевірено). `keyd input` і `~/.XCompose` не використовуються.
 
 ## Сумісність з іншими дистрибутивами
 
